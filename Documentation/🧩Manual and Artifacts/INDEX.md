@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — INTERCOM.TRUNK-CASTER |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.TRUNK-CASTER — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — INTERCOM.TRUNK-CASTER |
 <!-- /wiki:index -->
