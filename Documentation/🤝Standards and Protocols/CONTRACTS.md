@@ -52,6 +52,8 @@ State words (from `contracts/tokens/state.json`): `online`, `offline`, `unrespon
 ## Data files
 
 - `data/decks/panel.schema.json` (JSON Schema 2020-12): `name, device{model, rows, cols}, matrix, port, buttons[]`; action `talk|listen|call|hangup|reply|page|none`; mode `momentary|latch`.
+- A panel file can also carry `api`, `name_on_matrix`, `poll_ms`, `pages`, `encoders[]{index,label,action,target}`, and per button `colors{idle,active,incoming,text}`, `icon`, `hold_to_latch_ms` (`data/decks/panel.schema.json`). `device.model` is a closed list of eleven names. `data/decks/index.json` rows are `{model, name, rows, cols}`; `data/protocols.json` rows are `{id, name}`.
+- `tools/build-trunk-windows.mjs` reads `PLUGIN.TRUNK_CASTER/SRC/data/protocols.json` and `data/seed/` (`:36`, `:71-113`), and writes `PODS/POD.THIN/OS/*/display.json`; it removes a window it wrote whose source is gone (`:172-181`).
 - `data/decks/index.json`, `data/protocols.json`: written by `tools/build-trunk-windows.mjs` (`--check`).
 - `data/land.json`: globe outline.
 
@@ -62,6 +64,37 @@ State words (from `contracts/tokens/state.json`): `online`, `offline`, `unrespon
 ## Command line
 
 `npm test`, `npm run build:intercom` (`tools/build-intercom.sh`), `npm run build:windows`. Node 22.18 or later.
+
+## Command arguments as the views send them
+
+| Verb | Arguments | Kept by |
+|---|---|---|
+| `connect` | `from, from_port, to, to_port, why` | `js/trunk/views/deck.js:161-168`, `views/simulator.js:61` |
+| `release` | `connection` | `views/deck.js:155-181`, `views/simulator.js:23` |
+| `rename` | `frame, port, name, l6, l8, l16` | `views/racks.js:21-24` |
+| `book` | `frame, port, program, start_hour, minutes, kind (panel, input), to, daily` | `views/usage.js:37-41` |
+| `cancel_booking` | `booking` | `views/usage.js:25` |
+| `relay_bind` | `matrix, port, device_id, device_label, kind` | `views/relay.js:19-22` |
+| `relay_unbind` | `matrix, port` | `views/relay.js:35` |
+| `relay_event` | `kind, device_label, matrix, port, peak_dbfs, threshold_dbfs, note` | `views/relay.js:23-26` |
+| `fader_quick` | `speed` or `running` | `views/simulator.js:35-48` |
+| `clock` / `fader_preset` | `hour` / `preset` | `views/simulator.js:50-53` |
+| `crosspoint_reset` | `{}`, after a confirm | `views/crosspoints.js:30` |
+| `taps_unity` | `frame` | `views/crosspoints.js:50` |
+| `panel_seek` | `from, panel_frame, panel_port, why` | `views/users.js:31-33` |
+| `capture_start` / `capture_stop` | `note` / none | `views/analyzer.js:27-28` |
+
+## The store (`OS.trunkApi.snapshot()`)
+
+Members the views read: `caster{state,…}`, `sim{state,speed,hour,running}`, `frames`, `trunks`, `connections`, `crosspoints`, `bookings`, `sites`, `relay`, `events[]{kind, at, event}`, `sims`, `simWire{protocol:{frame:{acks,rejects,lastReject}}}`, and `views.{Status, Presets, Report, Bandwidth, Productions, PhoneBook, Taps, Captures, Capture}` (`js/trunk/bus.js:40-293`, `js/trunk/views/`). `trunkApi()` returns the shell API or `{missing}` (`js/trunk/bus.js:19-31`).
+
+## Standalone mode (outside the OS shell)
+
+`createStandaloneTrunkApi()` serves built-in sample data and answers every command `{status:'ok', ok:true}` with id `standalone.…`; nothing is sent (`js/trunk/bus.js:295-409`). If `window.APKBus` exists, it subscribes `trunk/#` as client `tc-standalone-<random>` and reads only `…/incoming/state` (`:310-327`). The machines tab does the same with sample machines and answers `{cancelled:false, log_id, command_id}` (`js/machines.js:165-272`).
+
+## Machine record fields
+
+`{host, segment, probe, heardAt, statusAt, status{status, reason, at}, telemetry{os{system,release,architecture,uptime_sec}, cpu{overall_percent,core_count,load_avg{1m},temperatures}, memory{percent,total_mb}, storage{partitions[{mountpoint,percent,total_gb}]}, network{interfaces}}, detail{hostname, power_method, commands[], deploys[], macs[{interface,mac}]}, answer{verb, action, name, status, dry_run, detail, at_ms}}` (`js/machines.js:42-105`, `:170-240`). A wake request is `power on` with the MAC from `detail` (`:82-86`).
 
 ## Additions: built intercom pages, window topics, build files
 
@@ -85,3 +118,7 @@ The source holds these names. Each one is not a contract, for the reason given.
 | `APK.audio/System/BareMetal/MonitorProbes/portal-audio-01` | `js/machines.js:174` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
 | `APK.audio/System/BareMetal/MonitorProbes/trunk-caster-node` | `js/machines.js:197` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
 | `APK.audio/System/BareMetal/MonitorProbes/ob-truck-gateway` | `js/machines.js:220` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
+
+## Audit coverage
+
+Read line by line: `js/app.js`, `js/trunk/bus.js`, `js/trunk/routes.js`, `js/trunk/views/crosspoints.js`, `views/space.js`, `tools/build-intercom.sh`, `display.json`, `package.json`, `.gitmodules`, `data/decks/panel.schema.json`, this page. Read in part: `js/machines.js` (to about line 285), `tools/build-trunk-windows.mjs` (to about line 136). Searched only: the other views (`deck`, `relay`, `users`, `usage`, `racks`, `analyzer`, `simulator`, `sim`, `globe`), `js/trunk/view.js`, `dom.js`, `virtual.js`, `index.html`. Samples only: `data/decks/streamdeck-plus.json`, `data/decks/index.json`, `data/protocols.json`. NOT read: `data/land.json`, the other deck files, `css/`, `tests/`, `README.md`, `vendor/`, `intercom/` (build output). The submodules `SRC/microcom` and `SRC/microcom-sim` have their own pages. The tests were not run.
