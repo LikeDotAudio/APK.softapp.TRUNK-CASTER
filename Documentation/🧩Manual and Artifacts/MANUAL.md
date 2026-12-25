@@ -98,6 +98,6 @@ The pictures show the window outside the OS shell, with the built-in sample data
 
 ## Limits
 
-- On 2026-12-24, `npm test` had 37 passes and 1 failure. `intercom/` was built from microcom-sim 74fcd49, but the pinned commit is newer.
+- On 2026-12-24, `npm test` had 37 passes and 1 failure. `intercom/` is a build of microcom-sim 74fcd49, but the pinned commit is newer.
 - The pinned microcom-sim pages load scripts by absolute URL. A rebuild of `intercom/` from it gives pages with no application code.
 - The intercom pages run the matrix in your browser. They do not control a real intercom.
