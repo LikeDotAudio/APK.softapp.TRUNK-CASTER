@@ -75,3 +75,13 @@ State words (from `contracts/tokens/state.json`): `online`, `offline`, `unrespon
 | Standalone machine data | — | outside the OS shell `#machines` shows built-in sample probes; they are not bus traffic | `js/machines.js:165` |
 
 The other URL parameters, browser storage and engine messages of the intercom pages are in the contracts page of `SRC/microcom-sim`.
+
+## Names in the source that are not contracts
+
+The source holds these names. Each one is not a contract, for the reason given.
+
+| Name | File and line | Why |
+|---|---|---|
+| `APK.audio/System/BareMetal/MonitorProbes/portal-audio-01` | `js/machines.js:174` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
+| `APK.audio/System/BareMetal/MonitorProbes/trunk-caster-node` | `js/machines.js:197` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
+| `APK.audio/System/BareMetal/MonitorProbes/ob-truck-gateway` | `js/machines.js:220` | demo data: sample machine of `createStandaloneMachineApi()` for use outside the OS shell; instance of pattern `APK.audio/System/BareMetal/MonitorProbes/{probe}/{host}` |
