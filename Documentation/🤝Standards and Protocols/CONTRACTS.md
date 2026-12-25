@@ -62,3 +62,16 @@ State words (from `contracts/tokens/state.json`): `online`, `offline`, `unrespon
 ## Command line
 
 `npm test`, `npm run build:intercom` (`tools/build-intercom.sh`), `npm run build:windows`. Node 22.18 or later.
+
+## Additions: built intercom pages, window topics, build files
+
+| Contract | Direction | Detail | Kept at |
+|---|---|---|---|
+| `GET /api/clip/{id}.wav[?k=token]` | HTTP read by the built intercom pages | a recorded talk segment from the engine, when the engine is not local | `SRC/microcom-sim/src/local/mode.ts:98`, built into `intercom/assets/` |
+| `GET /api/state` | HTTP probe by the built pages | JSON or 403 means a remote engine (2.5 s limit) | `SRC/microcom-sim/src/local/mode.ts:35` |
+| `APK.audio/Gui/Display/{id}` | written into each window descriptor | the `topic` of the OS window of that view, deck or protocol | `tools/build-trunk-windows.mjs:127` |
+| `intercom/BUILT-FROM` | file | the `microcom-sim` commit that `intercom/` was built from | `tools/build-intercom.sh` |
+| `.gitmodules` | — | `SRC/microcom`, `SRC/microcom-sim` | `.gitmodules` |
+| Standalone machine data | — | outside the OS shell `#machines` shows built-in sample probes; they are not bus traffic | `js/machines.js:165` |
+
+The other URL parameters, browser storage and engine messages of the intercom pages are in the contracts page of `SRC/microcom-sim`.
