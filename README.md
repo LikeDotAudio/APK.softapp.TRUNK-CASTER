@@ -29,6 +29,8 @@ hold talks, and a caller glows amber. 🎧 joins the audio and ⤢ opens the Pan
 station. Right-click 🎙 to take the keys off the taskbar; the **🎙 keys in the footer** switch in
 this window's header brings them back.
 
+**Docs:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 ## Trunk-Caster
 
 Trunk-Caster is the intercom trunking system: 28 protocols, frames of 56+8 ports, trunks of 8
@@ -43,7 +45,7 @@ connections, crosspoints, bookings, sites, relay bindings, the caster's read-onl
 `js/trunk/bus.js`); a command (connect, release, rename, book, the fader, the relay, captures…) is
 handed to `OS.trunkApi.command(verb, args)`, which checks it against the contract, stamps the person
 signed in, publishes it on `trunk/outgoing/command` and resolves with the caster's
-`trunk/incoming/result`. Opened outside the shell, a view says there is no bus here.
+`trunk/incoming/result`. Opened outside the shell, a view runs on a built-in sample store (marked **Standalone Bus**); its frames are sample data, not the real system.
 
 **Every window is written from data.** `tools/build-trunk-windows.mjs` writes one OS window per view,
 per Stream Deck panel (`data/decks/streamdeck-*.json`, this app's own since ROAD-3453, with `panel.schema.json`) and per protocol
@@ -127,7 +129,7 @@ The intercom pages are always framed with `?engine=local` (`js/app.js`), so they
 ## Tests
 
 ```bash
-npm test     # node --test tests/*.test.mjs — 26 tests, the one local check (no CI workflow in this repo)
+npm test     # node --test tests/*.test.mjs — 38 tests, the one local check (no CI workflow in this repo)
 ```
 
 They check that every Trunk-Caster route lands on its view (the snapshot's old routes included), the globe's projection and arcs, the Stream Deck keys' reading of a connection, a sim's agreement with the caster, that every generated window is current, that a machine is alive only while it is heard, that `intercom/` is the pinned microcom-sim build with no MCOM.EXE in it, that every button is a command the SDK's machine_command contract accepts (its vectors and TypeScript twin, `contracts/` at the APK.audio root, loaded by Node's type stripping) and that the answer line reads what the contract writes, and that the Machines tab reads the OS's own machine store through `machineApi()`. The contract and OS-store tests find the monorepo by walking up and skip in a standalone clone. Needs Node ≥ 22.18 (type stripping, `module.registerHooks`).

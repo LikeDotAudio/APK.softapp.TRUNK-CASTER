@@ -39,6 +39,10 @@ index.html ─▶ js/app.js route()
          logs and publishes; answerLine() reads the retained incoming/state answer
 ```
 
+## Standalone mode
+
+`mountView()` (`js/trunk/view.js`) and `mountMachines()` (`js/machines.js`) use built-in sample stores when there is no shell (`createStandaloneTrunkApi`, `createStandaloneMachineApi`). Any `trunkApi()` failure, including a version mismatch, takes this path.
+
 ## Files
 
 | Path | Role |
